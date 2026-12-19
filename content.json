@@ -1,0 +1,124 @@
+{
+  "_note": "Owner: Person 2. Written to be factual, but every religious reference and every falak claim must be checked by your content lead against a trusted source (e.g. JAKIM / Unit Falak) before submission. Items in `review` list what needs checking.",
+  "review": [
+    "Quran references: al-An'am 6:97 (stars as guidance), an-Najm 53:49 (Al-Shi'ra / Sirius)",
+    "Asar method (shadow = object + noon shadow) and the 18 degree twilight angle: confirm what JAKIM uses",
+    "Arabic constellation names (from the d3-celestial dataset)",
+    "Rashdul Qibla dates"
+  ],
+  "intro": {
+    "title": "What is Ilmu Falak?",
+    "body": "Ilmu Falak is the study of the sun, moon and stars in service of worship: when to pray, which way to face, and when a new Hijri month begins.",
+    "terms": [
+      { "t": "Hisab", "d": "working it out by calculation" },
+      { "t": "Rukyah", "d": "confirming it by observation" }
+    ]
+  },
+  "facts": [
+    { "k": "Rashdul Qibla", "text": "Twice a year the sun passes directly above the Kaaba. On those days the shadow of any upright pole points exactly away from the qibla." },
+    { "k": "Hijri year", "text": "The Hijri year is about 354 to 355 days, roughly 11 days shorter than the Gregorian year, so Ramadan slowly moves through the seasons." },
+    { "k": "Orion's belt", "text": "Orion's belt lies almost on the celestial equator, so from nearly anywhere on Earth it rises close to due east and sets close to due west." },
+    { "k": "Star names", "text": "Many bright stars carry names from Arabic, such as Aldebaran, Altair and Vega, a legacy of the astronomers who mapped the sky." },
+    { "k": "Stars as guides", "text": "The Quran describes the stars as guidance for travellers in the darkness of land and sea (al-An'am 6:97)." }
+  ],
+  "help": {
+    "qibla": {
+      "title": "How to find the qibla",
+      "steps": [
+        "Allow camera, location and motion access when asked.",
+        "Hold your phone upright and turn slowly. The arrow shows which way to turn and turns green when you face the qibla.",
+        "Tap Confirm Qibla to see how many degrees you are off.",
+        "In daylight, try Sun method: stand with the sun behind you so your shadow points ahead. The app tells you how far the qibla is to the left or right of your shadow."
+      ],
+      "note": "Never look at the sun. Phone compasses can be off by 10 degrees or more, and metal and magnets disturb them. Use this to learn the idea, and confirm the qibla with a trusted source before praying."
+    },
+    "sky": {
+      "title": "How to explore the night sky",
+      "steps": [
+        "Allow camera, location and motion access when asked.",
+        "Point your phone at the sky. Lines and labels follow the stars as you move.",
+        "Tap a constellation below to read about it. An arrow guides you to it if it is out of view.",
+        "A chip marked 'Rises' means that constellation is still below the horizon. Its time is when it first climbs above 10 degrees."
+      ],
+      "note": "Positions are calculated from your location and the time, not detected from the camera image, so a cloudy sky will not change them."
+    },
+    "prayer": {
+      "title": "About this simulator",
+      "steps": [
+        "Pick a prayer to watch the sun move to where it is at that time, calculated for your location.",
+        "Or drag the time slider to scrub through the whole day.",
+        "The stick and its shadow show how the sun's height changes the shadow's length."
+      ],
+      "note": "This is an educational simulation using astronomical calculations with simplified drawing. Official Malaysian prayer times come from JAKIM e-Solat and can differ by a few minutes."
+    }
+  },
+  "prayers": {
+    "subuh": {
+      "name": "Subuh",
+      "short": "Dawn",
+      "text": "True dawn: the first light spreads along the eastern horizon while the sun is still well below it. This simulator uses the sun 18 degrees below the horizon; the angle differs between authorities."
+    },
+    "syuruk": {
+      "name": "Syuruk",
+      "short": "Sunrise",
+      "text": "The top edge of the sun appears at the horizon. This is when the time for Subuh ends."
+    },
+    "zohor": {
+      "name": "Zohor",
+      "short": "Solar noon",
+      "text": "The sun crosses the meridian and reaches its highest point of the day, so shadows are at their shortest. Zohor begins just after this moment."
+    },
+    "asar": {
+      "name": "Asar",
+      "short": "Afternoon",
+      "text": "Begins when an object's shadow equals its own length plus the length of its shadow at noon. This is one common method, and the one used here; other schools use a different ratio."
+    },
+    "maghrib": {
+      "name": "Maghrib",
+      "short": "Sunset",
+      "text": "Begins when the sun has fully set below the western horizon."
+    },
+    "isyak": {
+      "name": "Isyak",
+      "short": "Night",
+      "text": "Begins when the red twilight has left the western sky. Here it is modelled with the sun 18 degrees below the horizon; the angle differs between authorities."
+    }
+  },
+  "constellations": {
+    "Ori": {
+      "find": "Look for three stars in a short, straight row: the belt. Red Betelgeuse marks one shoulder and blue-white Rigel the opposite foot.",
+      "story": "Known in Greek tradition as a hunter. The Arabic name shown here is Al-Jabbar, the giant.",
+      "falak": "The belt sits almost on the celestial equator, so it rises near due east and sets near due west: a natural compass."
+    },
+    "CMa": {
+      "find": "Follow the line of Orion's belt down and to the left. It points straight at Sirius, the brightest star in the night sky.",
+      "story": "The Great Dog follows Orion across the sky. Sirius is its leading star.",
+      "falak": "Sirius is known in Arabic as Al-Shi'ra, named in the Quran in an-Najm 53:49."
+    },
+    "Tau": {
+      "find": "Follow the line of Orion's belt up and to the right to orange Aldebaran. The small Pleiades cluster lies just beyond.",
+      "story": "The Bull, with Aldebaran as its glowing eye. The Pleiades are called Al-Thurayya in Arabic.",
+      "falak": "The name Aldebaran comes from Arabic, meaning 'the follower', because it follows the Pleiades across the sky."
+    },
+    "Sco": {
+      "find": "Look low in the south for a curved line of stars like a hooked tail, with red Antares at its heart.",
+      "story": "Scorpius is the Scorpion, Al-'Aqrab in Arabic. Antares is a red supergiant.",
+      "falak": "Its position changes with the seasons, which is why it is visible at night only in some months."
+    },
+    "Cru": {
+      "find": "A small, kite-shaped cross low in the southern sky. The long bar points toward the south.",
+      "story": "The Southern Cross is a guide for travellers in the southern hemisphere.",
+      "falak": "Extending its long bar about four and a half times its length leads to the south celestial pole."
+    },
+    "UMa": {
+      "find": "Find the Big Dipper, seven bright stars shaped like a ladle. The two stars at the end of the bowl point toward Polaris.",
+      "story": "The Big Dipper is the best-known part of Ursa Major, the Great Bear.",
+      "falak": "Polaris stands at an altitude equal to your latitude, so near the equator it sits almost on the horizon and is hard to see."
+    },
+    "Cas": {
+      "find": "Look for a bright 'W' or 'M' of five stars in the north. It sits on the opposite side of Polaris from the Big Dipper.",
+      "story": "Cassiopeia is shaped like a throne. The Arabic name shown here is Al-Kursi.",
+      "falak": "Because it circles the north celestial pole, it helps you find north in the evening."
+    }
+  }
+}

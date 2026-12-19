@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Falak Quest: learn how the sun, moon and stars guide prayer, direction and time.">
+<title>Falak Quest</title>
+<meta name="claude:search" content="Falak Quest is a mobile-first ilmu falak (Islamic astronomy) explorer. Open it to find the qibla direction, simulate the sun for each of the six prayer times, and explore constellations on a simulated night sky. Deep navy and gold design with Islamic geometry; also known as an Islamic astronomy AR app.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="screen-home" class="screen home on">
+  <div class="home-top">
+    <span class="brand">FALAK QUEST</span>
+    <button class="pill" id="demo-open" aria-label="Demo mode settings"><i class="dot"></i><span id="demo-label">Live</span></button>
+  </div>
+
+  <header class="hero">
+    <svg class="hero-art" viewBox="0 0 220 220" aria-hidden="true">
+      <g fill="none" stroke="#d8b45c" stroke-width="1.2">
+        <circle cx="110" cy="110" r="104" stroke-opacity=".35"/>
+        <circle cx="110" cy="110" r="84" stroke-opacity=".25" stroke-dasharray="2 6"/>
+        <g class="spin"><polygon points="110,18 136,84 202,110 136,136 110,202 84,136 18,110 84,84" stroke-opacity=".8"/>
+        <polygon points="110,34 128,92 186,110 128,128 110,186 92,128 34,110 92,92" stroke-opacity=".35"/></g>
+      </g>
+      <path d="M126 80a34 34 0 1 0 0 60a27 27 0 1 1 0-60z" fill="#e8c978"/>
+      <circle class="tw" cx="146" cy="94" r="2.6" fill="#fff"/><circle class="tw d2" cx="60" cy="52" r="2" fill="#fff"/><circle class="tw d3" cx="170" cy="160" r="1.8" fill="#fff"/>
+    </svg>
+    <p class="eyebrow">Ilmu Falak, made interactive</p>
+    <h1>Falak Quest</h1>
+    <p class="lede">See how the sun, moon and stars guide prayer, direction and time.</p>
+    <div class="today" title="Approximate Hijri date and moon phase">
+      <span id="moon" aria-hidden="true">🌙</span>
+      <div><b id="hijri">…</b><small id="moontxt"></small></div>
+    </div>
+  </header>
+
+  <section class="explain">
+    <h2 id="intro-title">What is Ilmu Falak?</h2>
+    <p id="intro-body"></p>
+    <div class="terms" id="terms"></div>
+  </section>
+
+  <section class="facts-wrap" aria-label="Did you know">
+    <div class="facts" id="facts" tabindex="0"></div>
+    <div class="dots" id="fact-dots"></div>
+  </section>
+
+  <h2 class="sec">Explore</h2>
+  <div class="entries">
+    <button class="entry e-qibla" data-go="qibla">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e8c978" stroke-width="2"><circle cx="60" cy="60" r="46"/><circle cx="60" cy="60" r="38" stroke-opacity=".3" stroke-dasharray="1.5 5"/></g>
+        <g class="needle"><polygon points="60,20 70,62 60,56 50,62" fill="#3fcf8e"/><polygon points="60,100 66,66 60,70 54,66" fill="#e8c978" fill-opacity=".5"/></g>
+        <rect x="53" y="6" width="14" height="14" rx="1.5" fill="#0a1330" stroke="#e8c978" stroke-width="1.6"/><rect x="53" y="10" width="14" height="3" fill="#e8c978"/></svg>
+      <span><b>Qibla Explorer</b><small>Point your camera to find the direction, then check it with the sun</small></span>
+      <em aria-hidden="true">AR</em>
+    </button>
+    <button class="entry e-prayer" data-go="prayer">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 84h104" stroke="#e8c978" stroke-width="2"/><path d="M14 84a46 46 0 0 1 92 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-dasharray="2 6" stroke-width="2"/>
+        <g class="rays" stroke="#ffb300" stroke-width="3" stroke-linecap="round"><path d="M60 26v8M24 44l6 5M96 44l-6 5M16 70h8M96 70h8"/></g>
+        <path d="M42 84a18 18 0 0 1 36 0z" fill="#ffb300"/></svg>
+      <span><b>Sun &amp; Prayer</b><small>Watch the sun set each prayer time</small></span>
+    </button>
+    <button class="entry e-sky" data-go="sky">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#aac6ff" stroke-opacity=".7" stroke-width="1.6" fill="none"><path d="M30 26l22 14 12 32M52 40l40-8M64 72l-8 26M64 72l22 18"/></g>
+        <g fill="#fff"><circle class="tw" cx="30" cy="26" r="4"/><circle class="tw d2" cx="52" cy="40" r="3"/><circle class="tw d3" cx="92" cy="32" r="3.4"/><circle class="tw" cx="64" cy="72" r="3.6"/><circle class="tw d2" cx="56" cy="98" r="4.4"/><circle class="tw d3" cx="86" cy="90" r="3"/></g></svg>
+      <span><b>Night Sky</b><small>Meet the constellations</small></span>
+      <em aria-hidden="true">AR</em>
+    </button>
+  </div>
+
+  <p class="fine">Educational tool. Positions are calculated from your location and time. For official prayer times use JAKIM e-Solat.</p>
+</section>
+
+<!-- ============ SUN & PRAYER (2D simulator) ============ -->
+<section id="screen-prayer" class="screen sim">
+  <div class="sim-top">
+    <button class="icon-btn back" aria-label="Back">‹</button>
+    <h2>Sun &amp; Prayer</h2>
+    <span class="badge" data-m="sim">SIMULATION</span>
+    <button class="icon-btn help-i" data-help="prayer" aria-label="Help">?</button>
+  </div>
+  <div class="scene">
+    <canvas id="scene" aria-label="Simulated sky showing the sun's position"></canvas>
+    <span class="scene-tag" id="p-tag"></span><span class="badge scene-demo" data-m="demo" id="p-mode" hidden>DEMO</span>
+  </div>
+  <div class="chips prayers" id="p-chips" role="group" aria-label="Choose a prayer">
+    <button data-p="subuh"><b>Subuh</b><small></small></button>
+    <button data-p="syuruk"><b>Syuruk</b><small></small></button>
+    <button data-p="zohor"><b>Zohor</b><small></small></button>
+    <button data-p="asar"><b>Asar</b><small></small></button>
+    <button data-p="maghrib"><b>Maghrib</b><small></small></button>
+    <button data-p="isyak"><b>Isyak</b><small></small></button>
+  </div>
+  <div class="scrub"><label for="p-scrub">Scrub the day</label><input type="range" id="p-scrub" min="0" max="1439" value="720"><output id="r-time"></output></div>
+  <div class="info">
+    <div class="info-head"><h3 id="p-name"></h3><span id="p-clock"></span></div>
+    <p id="p-text"></p><p id="p-extra" class="extra-line"></p>
+    <dl class="readouts"><div><dt>Sun height</dt><dd id="r-alt"></dd></div><div><dt>Shadow</dt><dd id="r-shadow"></dd></div></dl>
+    <div class="loc-row"><span id="p-loc"></span><button class="pill" id="p-gps">Use my location</button></div>
+    <small id="p-gps-msg" class="msg"></small>
+    <small class="disclaimer">Illustrative simulation with real solar calculations. Official times: JAKIM e-Solat.</small>
+  </div>
+</section>
+
+<!-- ============ AR screens share one layout ============ -->
+<template id="ar-layout">
+  <video playsinline muted></video>
+  <canvas></canvas>
+  <div class="ar-top">
+    <button class="icon-btn back" aria-label="Back">‹</button>
+    <span class="badge" data-m="wait">STARTING</span>
+    <span class="grow"></span>
+    <button class="pill help">Help</button>
+  </div>
+  <div class="ar-notices" aria-live="polite"></div>
+  <div class="ar-start">
+    <div class="start-card">
+      <svg class="s-ico" viewBox="0 0 64 64" aria-hidden="true"></svg>
+      <h2></h2><p></p>
+      <ul class="perm"><li>Camera: shows the real sky behind the overlay</li><li>Location: needed to calculate positions</li><li>Motion sensors: to follow where you point</li></ul>
+      <button class="btn primary start">Start</button>
+      <small class="soft">Everything works without them: you can drag the screen to look around.</small>
+    </div>
+  </div>
+  <div class="ar-bottom">
+    <div class="actions"></div>
+    <div class="chips"></div>
+    <div class="sheet"><div class="handle"></div><div class="ar-panel"></div></div>
+  </div>
+  <div class="result" hidden><h3></h3><p></p><small></small><button class="btn light close-result">OK</button></div>
+</template>
+
+<section id="screen-qibla" class="screen ar"></section>
+<section id="screen-sky" class="screen ar"></section>
+
+<!-- ============ dialogs ============ -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="modal-card"><button class="close" aria-label="Close">×</button>
+    <h2 id="m-title"></h2><ol id="m-steps"></ol><p id="m-note" class="note"></p><button class="btn primary" id="m-ok">Got it</button></div>
+</div>
+<div class="modal" id="demo-modal" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
+  <div class="modal-card"><button class="close" aria-label="Close">×</button>
+    <h2 id="d-title">Demo mode</h2>
+    <p class="note">Demo mode fakes your place (Kuala Lumpur), your time, and the compass so you can try everything on a laptop or in daylight. In AR screens, drag to look around. It is clearly labelled DEMO.</p>
+    <label class="switch"><input type="checkbox" id="demo-toggle"><span>Use demo mode</span></label>
+    <label class="field" id="demo-time-row" hidden>Demo time <input type="datetime-local" id="demo-time"></label>
+    <button class="btn primary" id="d-ok">Done</button></div>
+</div>
+
+<script src="lib/astronomy.browser.min.js"></script>
+<script src="lib/sky.js"></script>
+<script src="lib/starfield.js"></script>
+<script src="lib/sensors.js"></script>
+<script src="lib/ar.js"></script>
+<script src="qibla.js"></script>
+<script src="prayer.js"></script>
+<script src="nightsky.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
