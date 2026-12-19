@@ -11,18 +11,16 @@ window.Qibla = (function () {
   const fmtDate = (d) => d.toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const side = (deg) => (deg >= 0 ? 'right' : 'left');
 
+  // The qibla itself is never shown while looking around: the user aims, then presses Confirm.
   function panel(st) {
-    const q = Sky.qiblaBearing(st.loc.lat, st.loc.lon);
-    const turn = Sky.angleDiff(q, st.view.heading);
     const sun = Sky.sunAltAz(st.now, st.loc.lat, st.loc.lon);
-    let html = `<b>Qibla ${q.toFixed(1)}°</b> (${Sky.compassName(q)}). You face ${st.view.heading.toFixed(0)}°, ` +
-      (Math.abs(turn) <= TOL ? '<b class="ok">aligned</b>.' : `turn <b>${Math.abs(turn).toFixed(0)}° ${side(turn)}</b>.`);
+    let html = `Your phone faces <b>${st.view.heading.toFixed(0)}° ${Sky.compassName(st.view.heading)}</b>. ` +
+      'Turn until you think it points toward the qibla, then press <b>Confirm Qibla</b>.';
     if (mode === 'sun') {
       if (sun.alt > 3) {
         const shadow = Sky.norm360(sun.az + 180);
-        const rel = Sky.angleDiff(q, shadow);
-        html += `<br><b>Sun method:</b> the sun is toward ${sun.az.toFixed(0)}° (${Sky.compassName(sun.az)}), so your shadow points to ${shadow.toFixed(0)}°. ` +
-          `Stand with the sun behind you: the qibla is <b>${Math.abs(rel).toFixed(0)}° to the ${side(rel)}</b> of your shadow.`;
+        html += `<br><b>Sun method:</b> the sun is toward ${sun.az.toFixed(0)}° (${Sky.compassName(sun.az)}), so your shadow points to ${shadow.toFixed(0)}° (${Sky.compassName(shadow)}). ` +
+          'Use it as a reference to work out your directions.';
       } else html += '<br>The sun method needs the sun well above the horizon. Use compass mode now.';
     }
     const rq = Sky.nextRashdulQibla(st.now, 1)[0];
@@ -32,35 +30,31 @@ window.Qibla = (function () {
 
   function draw(ctx, w, h, st) {
     last = st;
-    const q = Sky.qiblaBearing(st.loc.lat, st.loc.lon);
     const sun = Sky.sunAltAz(st.now, st.loc.lat, st.loc.lon);
-    const turn = Sky.angleDiff(q, st.view.heading);
-    const aligned = Math.abs(turn) <= TOL;
-    const GOLD = '#e8c978', GREEN = '#3fcf8e';
-
-    // qibla marker on the horizon
-    const qp = Sky.project({ az: q, alt: 0 }, st.view, w, h, st.hfov, st.cy);
-    if (qp.visible) AR.marker(ctx, qp.x, qp.y, 'Qibla', GREEN, 13);
-    else AR.edgeArrow(ctx, w, h, qp.dx, 0, `Qibla ${Math.abs(qp.dx).toFixed(0)}°`, GREEN);
+    const GOLD = '#e8c978';
 
     if (mode === 'sun' && sun.alt > 3) {
       const sp = Sky.project(sun, st.view, w, h, st.hfov, st.cy);
-      if (sp.visible) AR.marker(ctx, sp.x, sp.y, 'Sun direction', '#ffb300');
-      else AR.edgeArrow(ctx, w, h, sp.dx, sp.dy, 'Sun direction', '#ffb300');
+      if (sp.visible) AR.sun(ctx, sp.x, sp.y, 20, 'Sun direction');
+      else AR.edgeArrow(ctx, w, h, sp.dx, sp.dy, 'Sun direction', '#ffb300', true);
       const shp = Sky.project({ az: sun.az + 180, alt: 0 }, st.view, w, h, st.hfov, st.cy);
       if (shp.visible) AR.marker(ctx, shp.x, shp.y, 'Your shadow', '#9aa7c7', 8);
     }
 
-    // direction dial
-    const cx = w / 2, cy = 150, R = 48;
+    // heading dial: shows where north is and what the phone faces, but not the qibla
+    const cx = w / 2, cy = 150, R = 48, hd = st.view.heading;
     ctx.fillStyle = 'rgba(7,13,34,.62)'; ctx.beginPath(); ctx.arc(cx, cy, R + 8, 0, 7); ctx.fill();
-    ctx.strokeStyle = aligned ? GREEN : GOLD; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(cx - 1, cy - R - 3, 2, 8);        // "ahead" tick
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate((turn * Math.PI) / 180);
-    ctx.fillStyle = aligned ? GREEN : GOLD; ctx.strokeStyle = '#0a1330'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, -R + 6); ctx.lineTo(13, 12); ctx.lineTo(0, 5); ctx.lineTo(-13, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    AR.text(ctx, aligned ? 'Facing the qibla' : `Turn ${Math.abs(turn).toFixed(0)}° ${side(turn)}`, cx, cy + R + 32, '700 16px system-ui', aligned ? GREEN : '#fff');
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(cx - 1, cy - R - 3, 2, 8);        // "ahead" tick
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate((-hd * Math.PI) / 180);
+    for (let i = 0; i < 4; i++) {
+      ctx.save(); ctx.rotate((i * Math.PI) / 2); ctx.translate(0, -R + 14);
+      ctx.rotate((hd * Math.PI) / 180 - (i * Math.PI) / 2);
+      ctx.fillStyle = i === 0 ? '#ff6b5e' : '#fff'; ctx.font = '700 14px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('NESW'[i], 0, 0); ctx.restore();
+    }
+    ctx.restore(); ctx.textBaseline = 'alphabetic';
+    AR.text(ctx, `${hd.toFixed(0)}° ${Sky.compassName(hd)}`, cx, cy + R + 32, '700 16px system-ui', '#fff');
 
     if (performance.now() - panelT > 400) { panelT = performance.now(); panel(st); }
   }

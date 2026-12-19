@@ -82,9 +82,9 @@
   <div class="sim-top">
     <button class="icon-btn back" aria-label="Back">‹</button>
     <h2>Sun &amp; Prayer</h2>
-    <span class="badge" data-m="sim">SIMULATION</span>
     <button class="icon-btn help-i" data-help="prayer" aria-label="Help">?</button>
   </div>
+  <div class="seg modes" id="p-modes" role="group" aria-label="Mode"><button data-pm="explore" class="on" aria-pressed="true">Explore</button><button data-pm="game" aria-pressed="false">Guess the prayer</button></div>
   <div class="scene">
     <canvas id="scene" aria-label="Simulated sky showing the sun's position"></canvas>
     <span class="scene-tag" id="p-tag"></span><span class="badge scene-demo" data-m="demo" id="p-mode" hidden>DEMO</span>
@@ -98,7 +98,13 @@
     <button data-p="isyak"><b>Isyak</b><small></small></button>
   </div>
   <div class="scrub"><label for="p-scrub">Scrub the day</label><input type="range" id="p-scrub" min="0" max="1439" value="720"><output id="r-time"></output></div>
-  <div class="info">
+  <div class="info gamecard" id="p-game" hidden>
+    <div class="info-head"><h3 id="g-title">Which prayer is this?</h3><span id="g-score"></span></div>
+    <p id="g-prompt">Look at where the sun is, the sky and the shadow, then tap a prayer above.</p>
+    <p id="g-hint" class="extra-line" hidden></p>
+    <div class="g-actions"><button class="pill" id="g-hintbtn">Show a hint</button><button class="btn primary" id="g-next" hidden>Next</button></div>
+  </div>
+  <div class="info" id="p-explore">
     <div class="info-head"><h3 id="p-name"></h3><span id="p-clock"></span></div>
     <p id="p-text"></p><p id="p-extra" class="extra-line"></p>
     <dl class="readouts"><div><dt>Sun height</dt><dd id="r-alt"></dd></div><div><dt>Shadow</dt><dd id="r-shadow"></dd></div></dl>

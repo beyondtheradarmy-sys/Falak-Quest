@@ -8,6 +8,7 @@ window.Prayer = (function () {
   const el = () => document.getElementById('screen-prayer');
   const q = (s) => el().querySelector(s);
   let content = null, loc = null, day = null, times = null, selected = null;
+  let pmode = 'explore', G = null;                    // G = game state {order, i, score, answered, hinted, key}
   let cv, ctx, W = 0, H = 0, dpr = 1, ro = null, raf = 0, sunImg = null, anim = null, minute = 720, gpsMsg = '';
 
   const STARS = (() => { let s = 777; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -52,6 +53,7 @@ window.Prayer = (function () {
     q('#p-loc').textContent = `${loc.name} · ${day.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`;
     q('#p-gps-msg').textContent = gpsMsg;
     q('#p-mode').hidden = !Demo.on;
+    if (G) G = null;
     KEYS.forEach((k) => { const b = q(`[data-p="${k}"]`); b.querySelector('small').textContent = hhmm(times[k]); b.disabled = !times[k]; });
   }
 
@@ -203,6 +205,71 @@ window.Prayer = (function () {
     kick();
   }
 
+  /* ---------- guessing game ---------- */
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const chipsOf = () => q('#p-chips').querySelectorAll('button');
+
+  function setMode(m) {
+    pmode = m;
+    q('#p-modes').querySelectorAll('button').forEach((b) => { const on = b.dataset.pm === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    el().classList.toggle('game', m === 'game'); el().classList.remove('revealed');
+    q('#p-game').hidden = m !== 'game';
+    chipsOf().forEach((b) => b.classList.remove('right', 'wrong', 'on'));
+    if (m === 'game') newGame();
+    else { G = null; const nowMin = minOf(Sensors.now()); select(KEYS.find((k) => times[k] && minOf(times[k]) > nowMin) || 'subuh'); }
+  }
+
+  function newGame() {
+    const avail = KEYS.filter((k) => times[k]);
+    G = { order: shuffle(avail).slice(0, 5), i: 0, score: 0, answered: false, hinted: false, key: null };
+    selected = null; nextRound();
+  }
+
+  function nextRound() {
+    G.key = G.order[G.i]; G.answered = false; G.hinted = false; selected = null;
+    el().classList.remove('revealed'); chipsOf().forEach((b) => b.classList.remove('right', 'wrong', 'on'));
+    q('#g-title').textContent = 'Which prayer is this?';
+    q('#g-score').textContent = `Round ${G.i + 1} of ${G.order.length} · Score ${G.score}`;
+    q('#g-prompt').textContent = 'Look at where the sun is (east is on the left), the colour of the sky and the length of the shadow, then tap a prayer above.';
+    q('#g-hint').hidden = true; q('#g-hintbtn').hidden = false; q('#g-hintbtn').disabled = false; q('#g-next').hidden = true;
+    anim = { from: minute, to: minOf(times[G.key]), t0: performance.now(), dur: 1100 }; kick();
+  }
+
+  function hintText(key) {
+    const t = minOf(times[key]), s = sunAt(t), alt = s.alt, a = Math.abs(alt).toFixed(0);
+    const where = alt > 50 ? 'high overhead' : Math.abs(alt) < 0.7 ? `right at the horizon in the ${s.az < 180 ? 'east (morning side)' : 'west (evening side)'}` : `${a}° ${alt >= 0 ? 'above' : 'below'} the horizon in the ${s.az < 180 ? 'east (morning side)' : 'west (evening side)'}`;
+    const sh = alt > 1.5 ? ` A stick's shadow is ${(1 / Math.tan((alt * Math.PI) / 180)).toFixed(2)} times its height.` : '';
+    return `The sun is ${where}.${sh}`;
+  }
+
+  function answer(key) {
+    if (!G || G.answered) return;
+    G.answered = true; const ok = key === G.key; if (ok) G.score++;
+    chipsOf().forEach((b) => { if (b.dataset.p === G.key) b.classList.add('right'); else if (b.dataset.p === key) b.classList.add('wrong'); });
+    selected = G.key; el().classList.add('revealed');
+    const info = content.prayers[G.key], sun = sunAt(minOf(times[G.key]));
+    q('#g-title').innerHTML = `<span class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Correct!' : 'Not quite'}</span> It is ${info.name}`;
+    q('#g-score').textContent = `Score ${G.score} of ${G.order.length}`;
+    q('#g-prompt').textContent = info.text;
+    const extra = G.key === 'asar' ? `At Asar the sun is about ${times.asrAlt.toFixed(0)}° high and the noon shadow is ${times.noonShadow.toFixed(2)} × the stick.`
+      : G.key === 'zohor' ? `Today the sun peaks at about ${times.noonAlt.toFixed(0)}° above the horizon here.` : `Sun height now: ${sun.alt.toFixed(1)}°.`;
+    const eh = q('#g-hint'); eh.hidden = false; eh.textContent = extra;
+    q('#g-hintbtn').hidden = true;
+    const last = G.i === G.order.length - 1, nx = q('#g-next'); nx.hidden = false; nx.textContent = last ? 'See result' : 'Next';
+    if (last) nx.dataset.last = '1'; else delete nx.dataset.last;
+    kick();
+  }
+
+  function finish() {
+    const n = G.order.length, s = G.score;
+    q('#g-title').textContent = `You got ${s} of ${n}`;
+    q('#g-score').textContent = '';
+    q('#g-prompt').textContent = s === n ? 'Perfect. You can read the sun like a falak scholar.' : s >= Math.ceil(n * 0.6) ? 'Good work. Try again and aim for a perfect round.' : 'Switch to Explore, scrub the day, and look at how the sun and shadow change. Then play again.';
+    q('#g-hint').hidden = true; q('#g-hintbtn').hidden = true;
+    const nx = q('#g-next'); nx.hidden = false; nx.textContent = 'Play again'; nx.dataset.last = 'again';
+    chipsOf().forEach((b) => b.classList.remove('right', 'wrong'));
+  }
+
   function useGPS() {
     const msg = q('#p-gps-msg');
     if (Demo.on) { gpsMsg = 'Demo mode uses Kuala Lumpur.'; msg.textContent = gpsMsg; return; }
@@ -218,10 +285,15 @@ window.Prayer = (function () {
     async start() {
       if (!content) content = await (await fetch('content.json')).json();
       if (!sunImg) { sunImg = new Image(); sunImg.src = 'assets/sun.webp'; sunImg.onload = kick; }
-      cv = q('#scene'); ctx = cv.getContext('2d'); gpsMsg = '';
+      cv = q('#scene'); ctx = cv.getContext('2d'); gpsMsg = ''; pmode = 'explore'; G = null;
+      el().classList.remove('game', 'revealed'); q('#p-game').hidden = true;
+      q('#p-modes').querySelectorAll('button').forEach((b) => { const on = b.dataset.pm === 'explore'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       compute(); sizeCanvas();
       ro = new ResizeObserver(() => { sizeCanvas(); kick(); }); ro.observe(cv);
-      q('#p-chips').onclick = (e) => { const b = e.target.closest('button[data-p]'); if (b && !b.disabled) select(b.dataset.p); };
+      q('#p-chips').onclick = (e) => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; if (pmode === 'game') answer(b.dataset.p); else select(b.dataset.p); };
+      q('#p-modes').onclick = (e) => { const b = e.target.closest('button[data-pm]'); if (b && b.dataset.pm !== pmode) setMode(b.dataset.pm); };
+      q('#g-hintbtn').onclick = () => { if (!G || G.answered) return; G.hinted = true; const eh = q('#g-hint'); eh.hidden = false; eh.textContent = 'Hint: ' + hintText(G.key); q('#g-hintbtn').disabled = true; };
+      q('#g-next').onclick = (e) => { const d = e.currentTarget.dataset.last; if (d === 'again') newGame(); else if (d === '1') { G.i++; finish(); } else { G.i++; nextRound(); } };
       q('#p-scrub').oninput = (e) => scrub(e.target.value);
       q('#p-gps').onclick = useGPS;
       // open on the next prayer after "now", animating from the current time of day

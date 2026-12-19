@@ -4,31 +4,53 @@
     "Quran references: al-An'am 6:97 (stars as guidance), an-Najm 53:49 (Al-Shi'ra / Sirius)",
     "Asar method (shadow = object + noon shadow) and the 18 degree twilight angle: confirm what JAKIM uses",
     "Arabic constellation names (from the d3-celestial dataset)",
-    "Rashdul Qibla dates"
+    "Rashdul Qibla dates",
+    "Arabic names of individual stars in nightsky.js (Rigel, Betelgeuse, Aldebaran, Sirius, Antares)"
   ],
   "intro": {
     "title": "What is Ilmu Falak?",
     "body": "Ilmu Falak is the study of the sun, moon and stars in service of worship: when to pray, which way to face, and when a new Hijri month begins.",
     "terms": [
-      { "t": "Hisab", "d": "working it out by calculation" },
-      { "t": "Rukyah", "d": "confirming it by observation" }
+      {
+        "t": "Hisab",
+        "d": "working it out by calculation"
+      },
+      {
+        "t": "Rukyah",
+        "d": "confirming it by observation"
+      }
     ]
   },
   "facts": [
-    { "k": "Rashdul Qibla", "text": "Twice a year the sun passes directly above the Kaaba. On those days the shadow of any upright pole points exactly away from the qibla." },
-    { "k": "Hijri year", "text": "The Hijri year is about 354 to 355 days, roughly 11 days shorter than the Gregorian year, so Ramadan slowly moves through the seasons." },
-    { "k": "Orion's belt", "text": "Orion's belt lies almost on the celestial equator, so from nearly anywhere on Earth it rises close to due east and sets close to due west." },
-    { "k": "Star names", "text": "Many bright stars carry names from Arabic, such as Aldebaran, Altair and Vega, a legacy of the astronomers who mapped the sky." },
-    { "k": "Stars as guides", "text": "The Quran describes the stars as guidance for travellers in the darkness of land and sea (al-An'am 6:97)." }
+    {
+      "k": "Rashdul Qibla",
+      "text": "Twice a year the sun passes directly above the Kaaba. On those days the shadow of any upright pole points exactly away from the qibla."
+    },
+    {
+      "k": "Hijri year",
+      "text": "The Hijri year is about 354 to 355 days, roughly 11 days shorter than the Gregorian year, so Ramadan slowly moves through the seasons."
+    },
+    {
+      "k": "Orion's belt",
+      "text": "Orion's belt lies almost on the celestial equator, so from nearly anywhere on Earth it rises close to due east and sets close to due west."
+    },
+    {
+      "k": "Star names",
+      "text": "Many bright stars carry names from Arabic, such as Aldebaran, Altair and Vega, a legacy of the astronomers who mapped the sky."
+    },
+    {
+      "k": "Stars as guides",
+      "text": "The Quran describes the stars as guidance for travellers in the darkness of land and sea (al-An'am 6:97)."
+    }
   ],
   "help": {
     "qibla": {
       "title": "How to find the qibla",
       "steps": [
         "Allow camera, location and motion access when asked.",
-        "Hold your phone upright and turn slowly. The arrow shows which way to turn and turns green when you face the qibla.",
-        "Tap Confirm Qibla to see how many degrees you are off.",
-        "In daylight, try Sun method: stand with the sun behind you so your shadow points ahead. The app tells you how far the qibla is to the left or right of your shadow."
+        "Hold your phone upright and turn slowly. The dial shows north and the direction your phone faces. The qibla is not shown, so aim where you think it is.",
+        "Tap Confirm Qibla to find out whether you are facing the qibla, and how many degrees you are off.",
+        "In daylight, try Sun method: stand with the sun behind you so your shadow points ahead. The app shows the sun and your shadow as direction references."
       ],
       "note": "Never look at the sun. Phone compasses can be off by 10 degrees or more, and metal and magnets disturb them. Use this to learn the idea, and confirm the qibla with a trusted source before praying."
     },

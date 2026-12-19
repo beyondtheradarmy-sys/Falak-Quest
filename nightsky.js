@@ -6,6 +6,10 @@ window.NightSky = (function () {
   const ORDER = ['Ori', 'CMa', 'Tau', 'Cas', 'UMa', 'Sco', 'Cru'];
   const THUMB = { Ori: 1, Sco: 1, Cru: 1, Cas: 1, UMa: 1 };      // illustrations supplied by the design team
   const NAMES = { Ori: 'Orion', CMa: 'Canis Major', Tau: 'Taurus', Cas: 'Cassiopeia', UMa: 'Big Dipper', Sco: 'Scorpius', Cru: 'Southern Cross' };
+  // Arabic names of a few well-known stars (traditional names; listed in content.json "review" for human checking)
+  const AR_STAR = { Rigel: 'رجل الجبار', Betelgeuse: 'يد الجوزاء', Aldebaran: 'الدبران', Sirius: 'الشعرى اليمانية', Antares: 'قلب العقرب' };
+  const AR_FONT = '"Geeza Pro","Noto Naskh Arabic","Segoe UI",serif';
+  const arName = (code) => StarField.meta().constellations[code].ar;
   const el = () => document.getElementById('screen-sky');
   let content = null, selected = null, curLoc = null, tagPos = [], chipTimer = null;
 
@@ -44,7 +48,7 @@ window.NightSky = (function () {
       b.className = 'chip sky-chip' + (k === selected ? ' on' : ''); b.dataset.key = k;
       const sub = up ? `Up · ${Sky.compassName(cons[k].center.az)}` : (() => { const nx = StarField.nextUp(k, now, curLoc); if (!nx) return 'Not visible'; return Sky.sunAltAz(nx, curLoc.lat, curLoc.lon).alt > -6 ? 'Not visible tonight' : `Rises ${hhmm(nx)}`; })();
       b.innerHTML = `<span class="thumb">${THUMB[k] ? `<img src="assets/c-${k}.webp" alt="">` : miniSvg(k)}</span>` +
-        `<span class="t"><b>${esc(title(k))}</b><small>${esc(sub)}</small></span>`;
+        `<span class="t"><span class="ar-name" lang="ar" dir="rtl">${esc(arName(k))}</span><b>${esc(title(k))}</b><small>${esc(sub)}</small></span>`;
       b.onclick = () => select(k);
       box.appendChild(b);
     });
@@ -59,13 +63,13 @@ window.NightSky = (function () {
   function showPanel(code) {
     const meta = StarField.meta().constellations[code], c = content.constellations[code];
     const st = { now: Sensors.now(), loc: curLoc };
-    const bright = meta.named.slice(0, 4).map((s) => s.n || s[0]).join(', ');
+    const bright = meta.named.slice(0, 4).map((s) => { const n = s.n || s[0]; return AR_STAR[n] ? `${esc(n)} <span class="ar-inline" lang="ar" dir="rtl">${AR_STAR[n]}</span>` : esc(n); }).join(' · ');
     el().querySelector('.ar-panel').innerHTML =
       `<div class="sd-head"><div><span class="sd-ar" lang="ar" dir="rtl">${esc(meta.ar)}</span><h3>${esc(title(code))}</h3></div>` +
       `${THUMB[code] ? `<img src="assets/c-${code}.webp" alt="">` : ''}</div>` +
       `<p class="sd-state">${esc(stateText(code, st))}</p>` +
       `<h4>How to find it</h4><p>${esc(c.find)}</p>` +
-      `<h4>Brightest stars</h4><p>${esc(bright)}</p>` +
+      `<h4>Brightest stars</h4><p class="bright">${bright}</p>` +
       `<h4>Falak connection</h4><p>${esc(c.falak)}</p>` +
       `<h4>About</h4><p>${esc(c.story)}</p>`;
   }
@@ -96,15 +100,19 @@ window.NightSky = (function () {
         if (s.alt < 0) continue;
         const q = proj(s); if (!q.visible) continue;
         ctx.fillStyle = sel ? GOLD : '#fff'; ctx.beginPath(); ctx.arc(q.x, q.y, dotR(s.m), 0, 7); ctx.fill();
-        if (s.m <= 2.3 || (sel && s.m <= 3.2)) AR.text(ctx, s.n, q.x + 8, q.y - 7, '12px system-ui', '#d7e4ff', 'left');
+        if (s.m <= 2.3 || (sel && s.m <= 3.2)) {
+          if (AR_STAR[s.n]) { AR.text(ctx, AR_STAR[s.n], q.x + 9, q.y - 8, `700 17px ${AR_FONT}`, GOLD, 'left'); AR.text(ctx, s.n, q.x + 9, q.y + 8, '11px system-ui', '#c9d6f5', 'left'); }
+          else AR.text(ctx, s.n, q.x + 8, q.y - 7, '12px system-ui', '#d7e4ff', 'left');
+        }
       }
       const cp = proj(c.center);
       if (cp.visible && c.up) {
-        AR.text(ctx, title(code), cp.x, cp.y + 4, `700 ${sel ? 15 : 13}px system-ui`, sel ? GOLD : '#fff');
+        AR.text(ctx, arName(code), cp.x, cp.y + 2, `700 ${sel ? 26 : 22}px ${AR_FONT}`, GOLD);
+        AR.text(ctx, title(code), cp.x, cp.y + 19, `600 ${sel ? 13 : 11}px system-ui`, sel ? GOLD : '#d7e4ff');
         tagPos.push({ code, x: cp.x, y: cp.y });
       }
       if (sel && !cp.visible) {
-        if (c.up) AR.edgeArrow(ctx, w, h, cp.dx, cp.dy, title(code), GOLD);
+        if (c.up) AR.edgeArrow(ctx, w, h, cp.dx, cp.dy, `${arName(code)}  ${title(code)}`, GOLD);
         else AR.text(ctx, `${title(code)} is below the horizon`, w / 2, h - 300, '600 14px system-ui', GOLD);
       }
     }
