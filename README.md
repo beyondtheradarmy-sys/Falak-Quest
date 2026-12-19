@@ -1,40 +1,75 @@
+
 # Falak Quest
 
-Mobile-first ilmu falak (Islamic astronomy) explorer. Static HTML/CSS/JS, no build step, no backend.
+**Explore the sky. Understand your faith.**
 
-| Screen | What it does |
+Falak Quest is an interactive Islamic astronomy (Ilmu Falak) web application that combines augmented reality (AR), astronomical calculations and interactive simulations to help users understand the science behind Islamic worship and celestial navigation.
+
+## Problem Statement
+
+- **Knowledge gap:** Users may rely on Qibla finders and prayer-time applications without understanding the astronomical principles behind them.
+- **Abstract learning:** Traditional learning materials can make astronomical concepts difficult to visualise and understand.
+- **Limited practical exploration:** Learners need accessible ways to explore ilmu falak without specialised equipment.
+
+## Proposed Solution
+
+Falak Quest transforms an ordinary smartphone into an interactive Islamic astronomy learning tool, bridging theoretical knowledge and practical exploration through AR and educational simulations.
+
+## Core Features
+
+| Feature | Description |
 |---|---|
-| Home | Short ilmu falak intro, facts, today's Hijri date and moon (approximate), entry to the three tools |
-| Qibla Explorer | Great-circle bearing to the Kaaba, camera overlay or compass fallback, sun-relative direction using your own shadow, next Rashdul Qibla date |
-| Sun & Prayer Explorer | 2D simulator (not AR): pick Subuh, Syuruk, Zohor, Asar, Maghrib or Isyak and see sun height, sky, twilight and shadow |
-| Night Sky Explorer | Camera overlay of constellations computed from the clock, your location and phone orientation, with an info sheet per constellation |
+| Home | Introduction to ilmu falak, educational facts, approximate Hijri date and lunar phase. |
+| Qibla Explorer | AR Qibla direction, compass navigation, shadow-based Qibla exploration and Rashdul Qibla information. |
+| Sun & Prayer Explorer | Interactive 2D simulation explaining prayer times through solar movements, twilight and shadows. |
+| Night Sky Explorer | AR constellation visualisation, star identification and celestial navigation education. |
+| Demo Mode | Interactive simulated experiences for indoor exploration and unsupported devices. |
 
-## Run locally
-```bash
-python3 -m http.server 8000   # then open http://localhost:8000
-```
-Camera, GPS and motion sensors need HTTPS (or localhost).
+## Innovation
 
-## Deploy
-Any static host. Vercel: import the repo, framework "Other", no build command, output directory `.`.
-GitHub Pages: Settings > Pages > deploy from branch, root.
+Unlike conventional Islamic applications that primarily provide prayer times and Qibla directions, Falak Quest focuses on explaining the science behind them.
 
-## How it works
-- Positions come from `astronomy-engine` (vendored in `lib/`), not from analysing the camera image.
-- "AR" is sensor-based: camera video + canvas overlay driven by DeviceOrientation, geolocation and the clock.
-- Without camera, GPS or sensors the app falls back to a labelled simulated sky you can drag. Badges show LIVE, MANUAL or DEMO.
-- Demo mode (Home > Demo) fixes the location to Kuala Lumpur and lets you choose the time.
-- Camera tracks are stopped when you leave a screen or hide the tab.
+- Integrates Islamic education with STEM learning.
+- Combines real astronomical calculations with sensor-based AR.
+- Transforms abstract concepts into interactive visual experiences.
+- Requires no specialised equipment or user account.
+- Supports alternative experiences when device sensors are unavailable.
 
-## Files
-`index.html`, `style.css`, `app.js` (routing, home, modals) · `qibla.js`, `prayer.js`, `nightsky.js` (features) · `lib/` (`sky.js` maths, `starfield.js`, `sensors.js`, `ar.js`) · `content.json` (all text) · `stars.json` (star data) · `assets/`.
+## Target Users
 
-## Limitations (please read)
-- Phone compass accuracy is typically several degrees and is affected by metal and magnets. The Qibla screen says so; it is a guide, not a replacement for official sources.
-- Prayer times in the simulator are a calculated approximation (18° twilight for Subuh and Isyak, Asar shadow = object + noon shadow). They are **not** JAKIM or any official timetable and the app says so.
-- The Hijri date is approximate (browser Umm al-Qura calendar).
-- Not yet tested on real phone hardware (camera, compass, GPS); tested in headless Chromium with simulated sensors.
-- **Content needing human review before submission** (see `review` in `content.json`): Quran references, the Sirius/al-Shi'ra mention, Arabic constellation names, the 18° angle, the Asar method and the Rashdul Qibla wording.
+- School and university students.
+- Teachers and Islamic educators.
+- Astronomy enthusiasts and the general public.
+
+## Technology Stack
+
+- **Frontend:** HTML, CSS, JavaScript
+- **Astronomical calculations:** Astronomy Engine
+- **Visualisation:** Canvas API
+- **Device sensors:** Geolocation, DeviceOrientation and MediaDevices APIs
+- **Data:** JSON
+- **Architecture:** Browser-based, without a backend or database
+
+## Expected Impact
+
+- Improve understanding and awareness of ilmu falak.
+- Make Islamic astronomy education more accessible and engaging.
+- Strengthen the connection between Islamic knowledge and scientific understanding.
+- Encourage curiosity and experiential learning.
+
+## Accuracy and Limitations
+
+- AR accuracy depends on device sensors and environmental conditions.
+- Prayer-time simulations and Hijri dates are approximate.
+- The application is an educational tool, not a replacement for official JAKIM guidance.
+- Real-device sensor validation and qualified religious content review remain necessary.
+- Users must never look directly at the Sun.
 
 ## Credits
-Star and constellation-line data derived from d3-celestial (BSD-3-Clause). Astronomy calculations: astronomy-engine (MIT).
+
+- Astronomy Engine — MIT License
+- d3-celestial — BSD-3-Clause License
+
+---
+
+**Falak Quest — Turning the sky into your classroom.**
